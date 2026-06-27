@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>@PROMPT ESTÚDIO | Arte Digital & Design Cinematográfico 3D</title>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;700;900&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        /* ==========================================================================
+           CONFIGURAÇÕES MATERIAIS PBR & ILUMINAÇÃO GLOBAL (UNREAL ENGINE 5 STYLE)
+           ========================================================================== */
+        :root {
+            --bg-dark: #05070a;
+            --bg-surface: rgba(13, 17, 24, 0.75);
+            --gold-pbr: #dfba6b;
+            --gold-glow: rgba(223, 186, 107, 0.35);
+            --raytrace-light: rgba(255, 255, 255, 0.03);
+            --text-main: #f0f3f8;
+            --text-muted: #7e8b9b;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            scroll-behavior: smooth;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            font-family: 'Space Grotesk', sans-serif;
+            overflow-x: hidden;
+            /* Oclusão Ambiental e Dispersão de Luz Volumétrica */
+            background: radial-gradient(circle at 50% -20%, #151b26 0%, #05070a 65%);
+        }
+
+        h1, h2, h3, .btn-tech {
+            font-family: 'Montserrat', sans-serif;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        section {
+            padding: 120px 8%;
+            position: relative;
+        }
+
+        /* ==========================================================================
+           CABEÇALHO CINEMATOGRÁFICO (GLASSMORPHISM)
+           ========================================================================== */
+        header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            padding: 25px 8%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 1000;
+            background: rgba(5, 7, 10, 0.4);
+            backdrop-filter: blur(20px); /* Profundidade de campo rasa */
+            -webkit-backdrop-filter: blur(20px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+        }
+
+        .logo-block {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            text-decoration: none;
+        }
+
+        .logo-frame {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            border: 2px solid var(--gold-pbr);
+            box-shadow: 0 0 20px var(--gold-glow);
+            object-fit: cover;
+        }
+
+        .logo-title {
+            font-size: 1.3rem;
+            font-weight: 900;
+            background: linear-gradient(135deg, #ffffff, var(--gold-pbr));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .nav-menu {
+            display: flex;
+            list-style: none;
+            gap: 35px;
+        }
+
+        .nav-menu a {
+            color: var(--text-main);
+            text-decoration: none;
+            font-size: 0.85rem;
+            font-weight: 700;
+            transition: all 0.3s ease;
+            opacity: 0.7;
+        }
+
+        .nav-menu a:hover {
+            opacity: 1;
+            color: var(--gold-pbr);
+            text-shadow: 0 0 10px var(--gold-glow);
+        }
+
+        /* ==========================================================================
+           HERO SECTION (RENDER OKTANE E LUZ VOLUMÉTRICA)
+           ========================================================================== */
+        .hero {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding-top: 160px;
+            gap: 60px;
+        }
+
+        .hero-text-side {
+            max-width: 50%;
+        }
+
+        .tagline {
+            font-size: 0.85rem;
+            font-weight: 700;
+            color: var(--gold-pbr);
+            margin-bottom: 15px;
+            letter-spacing: 4px;
+            display: block;
+        }
+
+        .hero h1 {
+            font-size: 3.8rem;
+            font-weight: 900;
+            line-height: 1.1;
+            margin-bottom: 30px;
+            background: linear-gradient(135deg, #ffffff 30%, var(--gold-pbr) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .hero p {
+            color: var(--text-muted);
+            font-size: 1.1rem;
+            line-height: 1.8;
+            margin-bottom: 45px;
+        }
+
+        /* Container 3D para o seu Logo */
+        .hero-visual-side {
+            position: relative;
+            width: 45%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* Efeito do Logo Flutuante (Octane Render Output) */
+        .viewport-3d {
+            width: 400px;
+            height: 400px;
+            border-radius: 50%;
+            background: url('logo.png') center/cover no-repeat;
+            box-shadow: 
+                0 0 60px rgba(0, 0, 0, 0.9),
+                0 0 50px var(--gold-glow),
+                inset 0 0 30px rgba(255, 255, 255, 0.1);
+            animation: renderFloat 8s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
+            border: 1px solid rgba(223, 186, 107, 0.25);
+        }
+
+        /* Luz volumétrica de fundo (Ray Tracing backlight) */
+        .hero-visual-side::after {
+            content: '';
+            position: absolute;
+            width: 500px;
+            height: 500px;
+            background: radial-gradient(circle, rgba(223, 186, 107, 0.12) 0%, transparent 70%);
+            z-index: -1;
+            filter: blur(40px);
+        }
+
+        /* Botões Estilizados 3D */
+        .btn-tech {
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+            background: linear-gradient(135deg, var(--gold-pbr) 0%, #a6843c 100%);
+            color: #05070a;
+            padding: 18px 38px;
+            border-radius: 4px; /* Estilo estúdio moderno */
+            font-weight: 900;
+            font-size: 0.85rem;
+            text-decoration: none;
+            box-shadow: 0 10px 30px rgba(223, 186, 107, 0.25);
+            transition: all 0.4s ease;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+
+        .btn-tech:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 15px 40px var(--gold-glow);
+            background: linear-gradient(135deg, #fff 0%, var(--gold-pbr) 100%);
+        }
+
+        /* ==========================================================================
+           VITRINE DE OBRAS DE ARTE (PORTFÓLIO ULTRA DETALHADO)
+           ========================================================================== */
+        .portfolio {
+            border-top: 1px solid var(--raytrace-light);
+        }
+
+        .section-header {
+            text-align: center;
+            margin-bottom: 80px;
+        }
+
+        .section-header h2 {
+            font-size: 2.5rem;
+            font-weight: 900;
+        }
+
+        .section-header h2 span {
+            color: var(--gold-pbr);
+        }
+
+        .showcase-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 40px;
+        }
+
+        /* Cards estruturados em Material PBR e Dispersão Subsuperficial */
+        .showcase-card {
+            position: relative;
+            border-radius: 8px;
+            overflow: hidden;
+            height: 420px;
+            background: var(--bg-surface);
+            border: 1px solid rgba(255, 255, 255, 0.02);
+            box-shadow: 0 30px 60px rgba(0,0,0,0.5);
+            transition: all 0.5s cubic-bezier(0.25, 1, 0.5, 1);
+        }
+
+        .showcase-visual {
+            width: 100%;
+            height: 100%;
+            /* Fundo simulando material bruto volumétrico em 8K */
+            background: radial-gradient(circle at center, #1c2331, #080b11);
+            transition: transform 0.8s ease;
+        }
+
+        .showcase-overlay {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            padding: 40px;
+            background: linear-gradient(to top, rgba(5, 7, 10, 0.95) 0%, rgba(5, 7, 10, 0.5) 60%, transparent 100%);
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+            transform: translateY(15px);
+            opacity: 0;
+            transition: all 0.5s ease;
+        }
+
+        .showcase-card:hover {
+            transform: translateY(-12px);
+            border-color: rgba(223, 186, 107, 0.4);
+            box-shadow: 0 40px 80px rgba(0,0,0,0.7), 0 0 30px rgba(223, 186, 107, 0.15);
+        }
+
+        .showcase-card:hover .showcase-visual {
+            transform: scale(1.08);
+        }
+
+        .showcase-card:hover .showcase-overlay {
+            transform: translateY(0);
+            opacity: 1;
+        }
+
+        .showcase-overlay h3 {
+            font-size: 1.3rem;
+            margin-bottom: 10px;
+            color: #fff;
+        }
+
+        .showcase-overlay p {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            line-height: 1.5;
+        }
+
+        /* ==========================================================================
+           CONVERSÃO WHATSAPP (FECHAMENTO CINEMATOGRÁFICO)
+           ========================================================================== */
+        .cta-cinema {
+            text-align: center;
+            background: radial-gradient(circle at center, #111622 0%, var(--bg-dark) 80%);
+            border-top: 1px solid var(--raytrace-light);
+            padding: 140px 8%;
+        }
+
+        .cta-content-wrapper {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .cta-cinema h2 {
+            font-size: 3rem;
+            margin-bottom: 25px;
+            background: linear-gradient(to right, #ffffff, var(--gold-pbr));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .cta-cinema p {
+            color: var(--text-muted);
+            margin-bottom: 50px;
+            font-size: 1.2rem;
+            line-height: 1.8;
+        }
+
+        /* Botão WhatsApp com Pulso e Iluminação Estilizada 3D */
+        .btn-whatsapp-premium {
+            display: inline-flex;
+            align-items: center;
+            gap: 15px;
+            background: linear-gradient(135deg, #25D366 0%, #128C7E 100%);
+            color: #fff;
+            padding: 22px 50px;
+            border-radius: 4px;
+            font-weight: 700;
+            font-size: 1rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            text-decoration: none;
+            box-shadow: 0 20px 40px rgba(37, 211, 102, 0.25);
+            transition: all 0.4s cubic-bezier(0.25, 1, 0.5, 1);
+            position: relative;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .btn-whatsapp-premium:hover {
+            transform: scale(1.04) translateY(-2px);
+            box-shadow: 0 25px 50px rgba(37, 211, 102, 0.45);
+        }
+
+        /* Efeito de onda energética ao redor do botão */
+        .btn-whatsapp-premium::after {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            border-radius: 4px;
+            border: 2px solid #25D366;
+            opacity: 0.6;
+            animation: wavePulse 2.5s infinite;
+            z-index: -1;
+        }
+
+        /* ==========================================================================
+           RODAPÉ
+           ========================================================================== */
+        footer {
+            background: #030406;
+            padding: 50px 8%;
+            text-align: center;
+            border-top: 1px solid rgba(255, 255, 255, 0.01);
+            font-size: 0.9rem;
+            color: var(--text-muted);
+        }
+
+        .footer-socials {
+            margin-bottom: 25px;
+            display: flex;
+            justify-content: center;
+            gap: 25px;
+        }
+
+        .footer-socials a {
+            color: var(--text-muted);
+            font-size: 1.4rem;
+            transition: all 0.3s ease;
+        }
+
+        .footer-socials a:hover {
+            color: var(--gold-pbr);
+            transform: translateY(-4px);
+        }
+
+        /* ==========================================================================
+           KEYFRAMES (ANIMAÇÃO DE COMPUTAÇÃO GRÁFICA / VFX)
+           ========================================================================== */
+        @keyframes renderFloat {
+            0% {
+                transform: translateY(0px) rotate(0deg);
+            }
+            50% {
+                transform: translateY(-20px) rotate(1.5deg);
+                box-shadow: 0 30px 70px rgba(0,0,0,0.9), 0 0 45px var(--gold-glow);
+            }
+            100% {
+                transform: translateY(0px) rotate(0deg);
+            }
+        }
+
+        @keyframes wavePulse {
+            0% {
+                transform: scale(1);
+                opacity: 0.6;
+            }
+            100% {
+                transform: scale(1.12);
+                opacity: 0;
+            }
+        }
+
+        /* AJUSTES DE RESPONSIVIDADE (MOBILE READY) */
+        @media (max-width: 968px) {
+            header { padding: 20px 5%; }
+            section { padding: 80px 5%; }
+            .hero { flex-direction: column-reverse; text-align: center; padding-top: 140px; gap: 40px; }
+            .hero-text-side { max-width: 100%; }
+            .hero h1 { font-size: 2.6rem; }
+            .hero-visual-side { width: 100%; }
+            .viewport-3d { width: 290px; height: 290px; }
+            .cta-cinema h2 { font-size: 2.2rem; }
+            .nav-menu { display: none; }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <a href="#inicio" class="logo-block">
+            <img src="logo.png" alt="Logo @PROMPT ESTÚDIO" class="logo-frame">
+            <span class="logo-title">@PROMPT ESTÚDIO</span>
+        </a>
+        <ul class="nav-menu">
+            <li><a href="#inicio">Início</a></li>
+            <li><a href="#portfolio">Portfólio</a></li>
+            <li><a href="#contato">Contato</a></li>
+        </ul>
+        <a href="https://wa.me/5521997173558" target="_blank" class="btn-tech" style="padding: 12px 24px; font-size: 0.75rem;">Falar Conosco</a>
+    </header>
+
+    <section class="hero" id="inicio">
+        <div class="hero-text-side">
+            <span class="tagline">OCTANE RENDER ENGINE v5</span>
+            <h1>Design sob luz cinematográfica.</h1>
+            <p>Transformamos ideias em marcas de altíssimo impacto visual. Unindo técnicas avançadas de traçado de raios, iluminação global suave e materiais realistas com profundidade de campo, criamos identidades que se posicionam como verdadeiras obras de arte.</p>
+            <a href="https://wa.me/5521997173558" target="_blank" class="btn-tech">
+                <i class="fa-brands fa-whatsapp"></i> Iniciar Projeto 8K
+            </a>
+        </div>
+        <div class="hero-visual-side">
+            <div class="viewport-3d"></div>
+        </div>
+    </section>
+
+    <section class="portfolio" id="portfolio">
+        <div class="section-header">
+            <h2>Nossas <span>Obras Visuais</span></h2>
+        </div>
+        
+        <div class="showcase-grid">
+            <div class="showcase-card">
+                <div class="showcase-visual"></div>
+                <div class="showcase-overlay">
+                    <h3>Identidades de Alta Performance</h3>
+                    <p>Projetos gráficos construídos sob malhas e texturas de fidelidade máxima.</p>
+                </div>
+            </div>
+            
+            <div class="showcase-card">
+                <div class="showcase-visual" style="background: radial-gradient(circle at center, #2e1d13, #090604);"></div>
+                <div class="showcase-overlay">
+                    <h3>Estampas Premium Estilizadas</h3>
+                    <p>Contraste e preenchimentos ultra-detalhados feitos para impressionar.</p>
+                </div>
+            </div>
+            
+            <div class="showcase-card">
+                <div class="showcase-visual" style="background: radial-gradient(circle at center, #142823, #040807);"></div>
+                <div class="showcase-overlay">
+                    <h3>Direção de Arte Digital</h3>
+                    <p>Composições com profundidade de campo rasa e luz volumétrica imersiva.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="cta-cinema" id="contato">
+        <div class="cta-content-wrapper">
+            <h2>Pronto para renderizar sua nova marca?</h2>
+            <p>Vamos extrair o máximo de potencial estético do seu estúdio. Fale direto com nosso diretor criativo via chat e garanta um projeto exclusivo em qualidade máxima.</p>
+            <a href="https://wa.me/5521997173558" target="_blank" class="btn-whatsapp-premium">
+                <i class="fa-brands fa-whatsapp fa-xl"></i> Abrir WhatsApp do Estúdio
+            </a>
+        </div>
+    </section>
+
+    <footer>
+        <div class="footer-socials">
+            <a href="#" target="_blank"><i class="fa-brands fa-instagram"></i></a>
+            <a href="#" target="_blank"><i class="fa-brands fa-behance"></i></a>
+            <a href="https://wa.me/5521997173558" target="_blank"><i class="fa-brands fa-whatsapp"></i></a>
+        </div>
+        <p>&copy; 2026 @PROMPT ESTÚDIO. Desenvolvido com Tecnologia Visual Avançada. Todos os direitos reservados.</p>
+    </footer>
+
+</body>
+</html>
